@@ -63,7 +63,8 @@ class StatusAndInstallTests(unittest.TestCase):
 
     def test_ready_when_binary_and_model_exist(self):
         root = Path(self.tmp.name) / "llama_runtime"
-        binary = root / "runtime" / "build" / "bin" / "llama-server"
+        binary_name = "llama-server.exe" if B.os.name == "nt" else "llama-server"
+        binary = root / "runtime" / "build" / "bin" / binary_name
         binary.parent.mkdir(parents=True)
         binary.write_bytes(b"#!x")
         model = root / "models" / B.MODEL_FILENAME
