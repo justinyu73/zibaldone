@@ -32,7 +32,7 @@ class InstallWorkerTests(unittest.TestCase):
     def _make_pack_zip(self, dest: Path) -> bytes:
         payload = b"fake-binary"
         with zipfile.ZipFile(dest, "w") as zf:
-            zf.writestr("ocr-pack/ocr-pack", payload)
+            zf.writestr(f"ocr-pack/ocr-pack{OR._EXE}", payload)
         return dest.read_bytes()
 
     def test_install_happy_path(self):
@@ -69,7 +69,7 @@ class InstallWorkerTests(unittest.TestCase):
             zip_bytes_holder["bytes"] = self._make_pack_zip(zip_path)
             digest = hashlib.sha256(zip_bytes_holder["bytes"]).hexdigest()
 
-            exe = Path(tmp) / "ocr-pack" / "ocr-pack"
+            exe = Path(tmp) / "ocr-pack" / f"ocr-pack{OR._EXE}"
             with mock.patch.object(OR, "_root", lambda: Path(tmp)), \
                  mock.patch.object(OR, "pack_executable", lambda: str(exe) if exe.is_file() else None), \
                  mock.patch.object(OR, "_expected_sha256", return_value=digest), \
@@ -81,7 +81,8 @@ class InstallWorkerTests(unittest.TestCase):
             zip_path.unlink(missing_ok=True)
             self.assertEqual(OR._STATE.get("status"), "done", OR._STATE.get("error"))
             self.assertTrue(exe.is_file())
-            self.assertTrue(os.stat(exe).st_mode & 0o111)
+            if os.name != "nt":  # Windows has no executable permission bit to check
+                self.assertTrue(os.stat(exe).st_mode & 0o111)
 
     def test_sha_mismatch_discards_archive(self):
         with tempfile.TemporaryDirectory() as tmp:

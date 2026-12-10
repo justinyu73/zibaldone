@@ -78,7 +78,9 @@ def write_news_note(
         note_abs = root / f"{slugify(title)}_news_{source_hash}.md"
         created_new = True
     write = write_note_with_backup(note_abs, note_markdown)
-    relative_path = str(note_abs.relative_to(Path(vault_path).expanduser().resolve()))
+    # Vault-relative paths are always "/"-separated (same as obsidian.py / meeting_note.py),
+    # so the index and API response look the same on Windows and Linux.
+    relative_path = note_abs.relative_to(Path(vault_path).expanduser().resolve()).as_posix()
     index.setdefault("items", {})[source_hash] = {
         "note_path": relative_path,
         "url": url,

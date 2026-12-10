@@ -61,7 +61,7 @@ class AsrRuntimeInstallTests(unittest.TestCase):
 
     def test_binary_download_passes_packaged_certifi_context(self):
         expected_ctx = _ssl_context()
-        payload = _zip_bytes("whisper-cli", b"#!/bin/sh\necho fake-whisper-cli\n")
+        payload = _zip_bytes(f"whisper-cli{AR._EXE}", b"#!/bin/sh\necho fake-whisper-cli\n")
         sha256 = hashlib.sha256(payload).hexdigest()
         state = {"downloaded": 0, "total": 0}
 
@@ -83,7 +83,7 @@ class AsrRuntimeInstallTests(unittest.TestCase):
         self.assertEqual(build["help_exit_code"], 0)
         installed = Path(build["binary_path"])
         self.assertTrue(installed.is_file())
-        self.assertEqual(installed.name, "whisper-cli")
+        self.assertEqual(installed.name, f"whisper-cli{AR._EXE}")
         self.assertEqual(build["binary_bytes"], installed.stat().st_size)
 
     def test_binary_sha256_mismatch_discards_partial_and_raises(self):
@@ -114,7 +114,7 @@ class AsrRuntimeInstallTests(unittest.TestCase):
                         AR._install_binary("linux-64", state)
 
     def test_full_install_writes_readiness_compatible_lock_file(self):
-        binary_payload = _zip_bytes("whisper-cli", b"#!/bin/sh\necho fake-whisper-cli\n")
+        binary_payload = _zip_bytes(f"whisper-cli{AR._EXE}",b"#!/bin/sh\necho fake-whisper-cli\n")
         binary_sha256 = hashlib.sha256(binary_payload).hexdigest()
         model_payload = b"fake-ggml-base-bin-content"
         model_sha1 = hashlib.sha1(model_payload).hexdigest()

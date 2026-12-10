@@ -8,12 +8,14 @@ from app_config import normalize_host_path
 
 class HostPathTest(unittest.TestCase):
     def test_posix_converts_windows_path(self):
-        self.assertEqual(normalize_host_path("D:\\repos\\vault-notes"), "/mnt/d/repos/vault-notes")
-        self.assertEqual(normalize_host_path("C:/Users/TestUser/Vault"), "/mnt/c/Users/TestUser/Vault")
+        with mock.patch.object(app_config.os, "name", "posix"):
+            self.assertEqual(normalize_host_path("D:\\repos\\vault-notes"), "/mnt/d/repos/vault-notes")
+            self.assertEqual(normalize_host_path("C:/Users/TestUser/Vault"), "/mnt/c/Users/TestUser/Vault")
 
     def test_posix_keeps_wsl_path(self):
-        self.assertEqual(normalize_host_path("/mnt/d/repos/vault-notes"), "/mnt/d/repos/vault-notes")
-        self.assertEqual(normalize_host_path("/home/user/notes"), "/home/user/notes")
+        with mock.patch.object(app_config.os, "name", "posix"):
+            self.assertEqual(normalize_host_path("/mnt/d/repos/vault-notes"), "/mnt/d/repos/vault-notes")
+            self.assertEqual(normalize_host_path("/home/user/notes"), "/home/user/notes")
 
     def test_nt_converts_wsl_path(self):
         with mock.patch.object(app_config.os, "name", "nt"):

@@ -198,16 +198,18 @@ def replace_meeting_audio_provenance(content: str, audio_path: str) -> str:
     name = path.name
     path_text = str(path)
     replacement = f"## 音檔來源\n[{name}](file://{quote(path_text)})\n位置：{path.parent.as_posix()}/\n"
+    # Callable replacements: Windows paths carry backslashes (C:\Users\...) that
+    # re.sub would otherwise parse as escapes (\U → "bad escape").
     updated = re.sub(
         r"(?ms)^## 音檔來源\s*\n.*?(?=^##\s|\Z)",
-        replacement + "\n",
+        lambda _m: replacement + "\n",
         content,
         count=1,
     )
     if updated == content:
         raise ValueError("筆記缺少音檔來源區段")
-    updated = re.sub(r"(?m)^audio_source:\s*.*$", f"audio_source: {name}", updated, count=1)
-    updated = re.sub(r"(?m)^audio_path:\s*.*$", f"audio_path: {path_text}", updated, count=1)
+    updated = re.sub(r"(?m)^audio_source:\s*.*$", lambda _m: f"audio_source: {name}", updated, count=1)
+    updated = re.sub(r"(?m)^audio_path:\s*.*$", lambda _m: f"audio_path: {path_text}", updated, count=1)
     return updated
 
 
