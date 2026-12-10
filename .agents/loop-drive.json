@@ -1,0 +1,9 @@
+{
+  "lower_half": "D:/repos/loop-lower-half-run",
+  "project": "D:/repos/zibaldone-run",
+  "drive_config": "C:/Users/JY/.config/loop-lower-half/projects/zibaldone.json",
+  "tasks_dir": "tasks",
+  "checks_dir": "backend/tests",
+  "check_command": "見各任務包「完成的定義」（後端：在 backend 目錄用備好的 Python 環境跑 unittest discover）",
+  "designer_paths": ["tasks/", ".github/", ".agents/", "docs/", "AGENTS.md", "GOVERNANCE.md", "CURSOR.md"]
+}
